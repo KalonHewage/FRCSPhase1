@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MOC Revision">
+<meta name="theme-color" content="#21466E">
+<title>Trauma MOC revision tracker</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#FAFAF7; --surface:#FFFFFF; --surface-2:#F4F3EE; --ink:#1B2128; --ink-2:#586471;
+  --ink-3:#8C97A2; --line:#E7E4DC; --brand:#21466E; --brand-soft:#E8EEF5; --good:#15936B;
+  --radius:14px; --radius-sm:9px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+[data-theme="dark"]{
+  --bg:#13161B; --surface:#1B1F26; --surface-2:#232831; --ink:#E9ECEF; --ink-2:#A4AEB9;
+  --ink-3:#6E7884; --line:#2B313A; --brand:#86ACDA; --brand-soft:#1E2B3B; --good:#3FC093;
+}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.5;
+  font-size:15px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 20px 80px}
+a{color:inherit}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+/* header */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.brandmark{display:flex;align-items:center;gap:12px}
+.glyph{width:40px;height:40px;border-radius:11px;background:var(--brand);color:#fff;display:grid;
+  place-items:center;font-weight:700;font-size:18px;flex:0 0 auto}
+.title h1{font-size:21px;font-weight:680;letter-spacing:-.01em;line-height:1.15}
+.title p{color:var(--ink-2);font-size:13px;margin-top:2px}
+.tools{display:flex;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;
+  font-size:13px;color:var(--ink-2);display:inline-flex;align-items:center;gap:7px;transition:.15s}
+.btn:hover{border-color:var(--ink-3);color:var(--ink)}
+.btn svg{width:15px;height:15px}
+
+/* tabs */
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:2px;background:var(--bg);
+  border-bottom:1px solid var(--line);margin:18px 0 22px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:11px 15px;font-size:14px;color:var(--ink-2);white-space:nowrap;border-bottom:2px solid transparent;
+  font-weight:520;transition:.15s}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--brand);border-bottom-color:var(--brand)}
+.view{display:none;animation:fade .25s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.grid{display:grid;gap:14px}
+
+/* hero / ring */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}
+.ringwrap{position:relative;width:172px;height:172px;flex:0 0 auto}
+.ringwrap svg{transform:rotate(-90deg)}
+.ringwrap .track{stroke:var(--surface-2)}
+.ringctr{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ringctr .big{font-family:var(--mono);font-size:34px;font-weight:600;letter-spacing:-.02em;line-height:1}
+.ringctr .cap{font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.08em;margin-top:5px}
+.legend{display:flex;flex-direction:column;gap:13px;min-width:0}
+.legrow{display:flex;align-items:center;gap:11px}
+.dot{width:11px;height:11px;border-radius:3px;flex:0 0 auto}
+.legrow .lk{font-size:13.5px;color:var(--ink-2);flex:1}
+.legrow .lv{font-family:var(--mono);font-size:14px;font-weight:600}
+.legrow .lp{font-size:12px;color:var(--ink-3);width:42px;text-align:right}
+
+/* metric cards */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 16px}
+.metric .k{font-size:12.5px;color:var(--ink-2)}
+.metric .v{font-family:var(--mono);font-size:25px;font-weight:600;letter-spacing:-.02em;margin-top:6px}
+.metric .v small{font-size:14px;color:var(--ink-3);font-weight:500}
+.metric .mini{height:5px;border-radius:99px;background:var(--surface-2);margin-top:10px;overflow:hidden}
+.metric .mini i{display:block;height:100%;border-radius:99px;background:var(--brand);transition:width .4s ease}
+
+/* today strip */
+.today{display:flex;align-items:center;gap:12px;background:var(--brand-soft);border:1px solid var(--line);
+  border-radius:var(--radius-sm);padding:12px 16px;margin-top:16px;font-size:14px;color:var(--ink)}
+.today b{color:var(--brand)}
+.today .pin{width:9px;height:9px;border-radius:50%;background:var(--brand);flex:0 0 auto}
+
+/* section progress list */
+.seclist{margin-top:18px;display:grid;gap:11px}
+.secrow{display:grid;grid-template-columns:130px 1fr 56px;gap:12px;align-items:center}
+.secrow .nm{font-size:13.5px;font-weight:550;display:flex;align-items:center;gap:8px}
+.secrow .nm i{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+.secbar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.secbar i{display:block;height:100%;border-radius:99px;transition:width .4s ease}
+.secrow .pc{font-family:var(--mono);font-size:12.5px;color:var(--ink-2);text-align:right}
+h2.sec{font-size:13px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.07em;margin:0 0 12px}
+
+/* calendar */
+.monthblk{margin-bottom:26px}
+.monthblk h3{font-size:16px;font-weight:620;color:var(--brand);margin:0 0 9px}
+.calscroll{overflow-x:auto;scrollbar-width:thin}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));gap:5px;min-width:840px}
+.wd{font-size:11px;font-weight:600;color:var(--ink-3);text-align:center;padding:3px 0;text-transform:uppercase;letter-spacing:.05em}
+.cell{border:1px solid var(--line);border-radius:9px;min-height:96px;padding:6px 6px 7px;background:var(--surface);
+  display:flex;flex-direction:column;gap:4px}
+.cell.empty{border:none;background:transparent;min-height:0}
+.cell.out{opacity:.4;min-height:40px}
+.cell.out .cn{color:var(--ink-3)}
+.cell.free{background:var(--surface-2);border-style:dashed;align-items:center;justify-content:center;color:var(--ink-3)}
+.cell.today{outline:2px solid var(--brand);outline-offset:-1px}
+.chead{display:flex;justify-content:space-between;align-items:baseline}
+.cn{font-size:12.5px;font-weight:650}
+.cmeta{font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+.clabel{font-size:10.5px;font-weight:600;letter-spacing:.01em;line-height:1.1}
+.daycount{font-family:var(--mono);font-size:9.5px;color:var(--ink-3)}
+.cell.done{background:color-mix(in srgb, var(--good) 9%, var(--surface));border-color:color-mix(in srgb,var(--good) 35%,var(--line))}
+
+/* chips (toggle a topic) */
+.chips{display:flex;flex-direction:column;gap:3px;margin-top:1px}
+.chip{display:flex;gap:6px;align-items:flex-start;text-align:left;border-radius:6px;padding:3px 5px;
+  font-size:10.7px;line-height:1.22;color:var(--ink);background:color-mix(in srgb,var(--accent) 10%,transparent);transition:.12s}
+.chip:hover{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.chip .tick{width:13px;height:13px;border-radius:4px;border:1.5px solid var(--accent);flex:0 0 auto;margin-top:1px;
+  display:grid;place-items:center;color:#fff}
+.chip .tick svg{width:9px;height:9px;opacity:0;stroke-width:3.4}
+.chip .wn{font-family:var(--mono);font-size:8.5px;color:var(--ink-3);flex:0 0 auto;margin-top:1px}
+.chip.is-on .tick{background:var(--accent)}
+.chip.is-on .tick svg{opacity:1}
+.chip.is-on .nm{text-decoration:line-through;color:var(--ink-3)}
+
+/* recap toggle */
+.recapbtn{display:flex;gap:7px;align-items:center;text-align:left;font-size:11px;color:var(--ink-2);
+  border-radius:6px;padding:3px 5px;background:color-mix(in srgb,var(--ink-3) 9%,transparent)}
+.recapbtn .tick{width:14px;height:14px;border-radius:4px;border:1.5px solid var(--ink-3);display:grid;place-items:center;color:#fff;flex:0 0 auto}
+.recapbtn .tick svg{width:9px;height:9px;opacity:0;stroke-width:3.4}
+.recapbtn.is-on .tick{background:var(--good);border-color:var(--good)}
+.recapbtn.is-on .tick svg{opacity:1}
+
+/* daily list */
+.drow{display:grid;grid-template-columns:128px 1fr;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.drow .dleft .dd{font-weight:650;font-size:14px}
+.drow .dleft .dlab{font-size:11.5px;font-weight:600;margin-top:2px}
+.drow .dleft .dstat{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-top:6px}
+.drow.done .dleft .dstat{color:var(--good)}
+.drow.rest{opacity:.7}
+.ditems{display:flex;flex-direction:column;gap:5px}
+.dchip{display:flex;gap:9px;align-items:flex-start;text-align:left;font-size:13.5px;line-height:1.3;
+  padding:4px 8px;border-radius:8px;background:color-mix(in srgb,var(--accent) 8%,transparent);transition:.12s}
+.dchip:hover{background:color-mix(in srgb,var(--accent) 15%,transparent)}
+.dchip .tick{width:17px;height:17px;border-radius:5px;border:1.6px solid var(--accent);flex:0 0 auto;margin-top:1px;
+  display:grid;place-items:center;color:#fff}
+.dchip .tick svg{width:11px;height:11px;opacity:0;stroke-width:3.2}
+.dchip.is-on .tick{background:var(--accent)}
+.dchip.is-on .tick svg{opacity:1}
+.dchip.is-on .nm{text-decoration:line-through;color:var(--ink-3)}
+.dchip .wn{font-family:var(--mono);font-size:10px;color:var(--ink-3);flex:0 0 auto;margin-top:3px}
+
+/* master tracker */
+.mtbl{width:100%;border-collapse:collapse}
+.mtbl th{font-size:11px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;
+  padding:8px 6px;text-align:center;border-bottom:1px solid var(--line);position:sticky;top:46px;background:var(--bg)}
+.mtbl th.tl{text-align:left;padding-left:2px}
+.catrow td{padding:14px 6px 6px}
+.catrow .cattop{display:flex;align-items:center;gap:10px}
+.catrow .cattop .nm{font-size:13px;font-weight:650;display:flex;align-items:center;gap:8px}
+.catrow .cattop .nm i{width:10px;height:10px;border-radius:3px}
+.catrow .catbar{flex:1;height:7px;border-radius:99px;background:var(--surface-2);overflow:hidden;max-width:280px}
+.catrow .catbar i{display:block;height:100%;border-radius:99px;transition:width .4s ease}
+.catrow .catpc{font-family:var(--mono);font-size:11.5px;color:var(--ink-2)}
+.mrow td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.mrow .topic{font-size:13.5px}
+.mrow.allon .topic{color:var(--ink-3)}
+.stage{width:22px;height:22px;border-radius:6px;border:1.7px solid var(--line);display:inline-grid;place-items:center;
+  color:#fff;transition:.12s;background:var(--surface)}
+.stage svg{width:13px;height:13px;opacity:0;stroke-width:3}
+.stage:hover{border-color:var(--ink-3)}
+.stage.on svg{opacity:1}
+.stage.s-r.on{background:#21466E;border-color:#21466E}
+.stage.s-s.on{background:#C98412;border-color:#C98412}
+.stage.s-q.on{background:#15936B;border-color:#15936B}
+.mcell{text-align:center}
+
+.foot{margin-top:26px;color:var(--ink-3);font-size:12px;text-align:center}
+
+@media(max-width:680px){
+  .hero{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .legend{width:100%}
+  .secrow{grid-template-columns:104px 1fr 44px}
+  .drow{grid-template-columns:1fr;gap:8px}
+  .mtbl th{top:44px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* sync panel */
+.syncdot{width:8px;height:8px;border-radius:50%;background:var(--good);display:none;margin-right:2px}
+.syncpanel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-top:14px}
+.syncpanel[hidden]{display:none}
+.sp-head{font-size:14px;font-weight:600;margin-bottom:12px}
+.sp-grid{display:grid;gap:11px}
+.sp-row{display:flex;flex-direction:column;gap:5px}
+.sp-row span{font-size:12.5px;color:var(--ink-2)}
+.sp-row input{font-family:var(--mono);font-size:13px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;
+  background:var(--bg);color:var(--ink);width:100%}
+.sp-row input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.sp-actions{display:flex;align-items:center;gap:10px;margin-top:13px;flex-wrap:wrap}
+.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn.primary:hover{filter:brightness(1.06);color:#fff}
+.sp-status{font-size:13px;color:var(--ink-2)}
+.sp-status.ok{color:var(--good)}
+.sp-status.warn{color:#C2410C}
+.sp-note{font-size:12px;color:var(--ink-3);margin-top:12px;line-height:1.5}
+</style></head>
+<body><div class="wrap">
+ <div class="top">
+   <div class="brandmark"><div class="glyph">MOC</div>
+     <div class="title"><h1>Trauma MOC &mdash; revision tracker</h1>
+       <p>17 June &ndash; 17 August 2026 &middot; progress saves automatically on this device</p></div></div>
+   <div class="tools">
+     <button class="btn" id="syncBtn"><span id="syncDot" class="syncdot"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8M3 4v4h4M21 20v-4h-4"/></svg> Sync</button>
+     <button class="btn" id="backupBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg> Backup</button>
+     <button class="btn" id="restoreBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9M7 13l5-5 5 5M4 4h16"/></svg> Restore</button>
+     <button class="btn" id="themeBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M5 5l1.5 1.5M17.5 17.5L19 19M2 12h2M20 12h2M5 19l1.5-1.5M17.5 6.5L19 5"/></svg> Theme</button>
+     <button class="btn" id="resetBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg> Reset</button>
+     <input id="importFile" type="file" accept="application/json,.json" style="display:none">
+   </div>
+ </div>
+ <div id="syncPanel" class="syncpanel" hidden>
+   <div class="sp-head">Cloud sync &mdash; keep your iPhone and Mac in step</div>
+   <div class="sp-grid">
+     <label class="sp-row"><span>Supabase project URL</span><input id="spUrl" type="url" placeholder="https://abcd1234.supabase.co" autocomplete="off" spellcheck="false"></label>
+     <label class="sp-row"><span>Anon public key</span><input id="spKey" type="text" placeholder="eyJhbGciOi..." autocomplete="off" spellcheck="false"></label>
+     <label class="sp-row"><span>Sync code (pick anything; use the same on both devices)</span><input id="spCode" type="text" placeholder="e.g. ortho-mk-2026" autocomplete="off" spellcheck="false"></label>
+   </div>
+   <div class="sp-actions">
+     <button class="btn primary" id="spConnect">Connect</button>
+     <button class="btn" id="spDisconnect">Disconnect</button>
+     <span class="sp-status" id="spStatus">Not connected</span>
+   </div>
+   <p class="sp-note">Your key and code are stored only on this device, never in the published page. Enter the same three values on your other device to sync. Progress is saved every few seconds and refreshed when you switch back to the tab.</p>
+ </div>
+ <nav class="tabs">
+   <button class="tab on" data-tab="overview">Overview</button>
+   <button class="tab" data-tab="calendar">Calendar</button>
+   <button class="tab" data-tab="daily">Daily plan</button>
+   <button class="tab" data-tab="master">Topic tracker</button>
+ </nav>
+ <section class="view on" id="view-overview"></section>
+ <section class="view" id="view-calendar"></section>
+ <section class="view" id="view-daily"></section>
+ <section class="view" id="view-master"></section>
+ <div class="foot">Ticks save on this device. To move progress between your iPhone and Mac, tap <b>Backup</b> on one, save the file to iCloud Drive, then tap <b>Restore</b> on the other and pick it.</div>
+</div>
+<script>window.__DATA__={"sections":{"path":{"label":"Pathology","accent":"#6E63E6","ink":"#3C3489"},"basic":{"label":"Basic science","accent":"#1D9E75","ink":"#085041"},"trauma":{"label":"Trauma","accent":"#D85A30","ink":"#8A3A1C"},"spine":{"label":"Spine","accent":"#2F7FD6","ink":"#0C447C"},"knee":{"label":"Knee & sports","accent":"#5E9E1E","ink":"#27500A"},"recon":{"label":"Recon","accent":"#C98412","ink":"#633806"},"peds":{"label":"Paediatrics","accent":"#CE4C77","ink":"#72243E"},"foot":{"label":"Foot & ankle","accent":"#6B6A66","ink":"#444441"}},"plan":[{"date":"2026-06-17","dd":"17 Jun","ty":"s","sec":"path","label":"Pathology","load":1.5,"topics":[{"n":"Osteochondroma & Multiple Hereditary Exostosis","w":1,"sec":"path"},{"n":"Chondrosarcoma","w":2,"sec":"path"}]},{"date":"2026-06-18","dd":"18 Jun","ty":"s","sec":"path","label":"Pathology","load":1.5,"topics":[{"n":"Paget's Disease","w":2,"sec":"path"},{"n":"Heterotopic Ossification","w":2,"sec":"path"},{"n":"Giant Cell Tumor","w":2,"sec":"path"}]},{"date":"2026-06-19","dd":"19 Jun","ty":"s","sec":"path","label":"Pathology","load":2.0,"topics":[{"n":"Ewing's Sarcoma","w":1,"sec":"path"},{"n":"Metastatic Disease of Extremity","w":1,"sec":"path"}]},{"date":"2026-06-20","dd":"20 Jun","ty":"free"},{"date":"2026-06-21","dd":"21 Jun","ty":"recap","note":"Pathology: tumours & metastatic disease"},{"date":"2026-06-22","dd":"22 Jun","ty":"s","sec":"path","label":"Pathology","load":2.0,"topics":[{"n":"Metastatic Disease of Spine","w":1,"sec":"path"},{"n":"Soft Tissue Sarcoma","w":2,"sec":"path"},{"n":"Synovial Sarcoma","w":2,"sec":"path"}]},{"date":"2026-06-23","dd":"23 Jun","ty":"s","sec":"basic","label":"Basic science","load":2.0,"topics":[{"n":"Bone Signaling & RANKL","w":1,"sec":"basic"},{"n":"Fracture Healing","w":1,"sec":"basic"}]},{"date":"2026-06-24","dd":"24 Jun","ty":"s","sec":"basic","label":"Basic science","load":1.5,"topics":[{"n":"Bone Growth Factors","w":2,"sec":"basic"},{"n":"Bone Grafting","w":1,"sec":"basic"}]},{"date":"2026-06-25","dd":"25 Jun","ty":"s","sec":"basic","label":"Basic science","load":2.0,"topics":[{"n":"Material Properties","w":1,"sec":"basic"},{"n":"Orthopaedic Implants","w":1,"sec":"basic"}]},{"date":"2026-06-26","dd":"26 Jun","ty":"s","sec":"basic","label":"Basic science","load":2.0,"topics":[{"n":"Rehab & Prosthetics","w":1,"sec":"basic"},{"n":"Osteopenia & Osteoporosis","w":1,"sec":"basic"}]},{"date":"2026-06-27","dd":"27 Jun","ty":"free"},{"date":"2026-06-28","dd":"28 Jun","ty":"recap","note":"Pathology wrap + basic science: bone biology, grafting, implants"},{"date":"2026-06-29","dd":"29 Jun","ty":"s","sec":"basic","label":"Basic science","load":2.0,"topics":[{"n":"Thromboembolism (PE & DVT) Prophylaxis","w":1,"sec":"basic"},{"n":"Anticoagulation Medications","w":2,"sec":"basic"},{"n":"Fat Embolism Syndrome","w":2,"sec":"basic"}]},{"date":"2026-06-30","dd":"30 Jun","ty":"s","sec":"basic","label":"Basic science","load":2.0,"topics":[{"n":"Bisphosphonates","w":1,"sec":"basic"},{"n":"Prophylactic Antibiotics","w":1,"sec":"basic"}]},{"date":"2026-07-01","dd":"1 Jul","ty":"s","sec":"basic","label":"Basic science","load":2.0,"topics":[{"n":"Antibiotic Classification & Mechanism","w":1,"sec":"basic"},{"n":"Opiates & Analgesic Medications","w":1,"sec":"basic"}]},{"date":"2026-07-02","dd":"2 Jul","ty":"s","sec":"basic","label":"Basic science","load":2.0,"topics":[{"n":"Statistic Definitions","w":1,"sec":"basic"},{"n":"Level of Evidence","w":1,"sec":"basic"}]},{"date":"2026-07-03","dd":"3 Jul","ty":"s","sec":"basic","label":"Basic science","load":2.0,"topics":[{"n":"Clinical Trial Design","w":2,"sec":"basic"},{"n":"Outcome Measure Tools","w":2,"sec":"basic"},{"n":"Legal Considerations in Orthopaedic Practice","w":1,"sec":"basic"}]},{"date":"2026-07-04","dd":"4 Jul","ty":"free"},{"date":"2026-07-05","dd":"5 Jul","ty":"recap","note":"Basic science: thromboprophylaxis, antibiotics, analgesia, stats & evidence"},{"date":"2026-07-06","dd":"6 Jul","ty":"s","sec":"trauma","label":"Trauma","load":2.0,"topics":[{"n":"Evaluation, Resuscitation & DCO","w":1,"sec":"trauma"},{"n":"Open Fractures Management","w":5,"sec":"trauma"},{"n":"Gustilo Classification","w":5,"sec":"trauma"},{"n":"Tscherne Classification","w":5,"sec":"trauma"},{"n":"Trauma Scoring Systems","w":5,"sec":"trauma"},{"n":"Head Trauma","w":5,"sec":"trauma"}]},{"date":"2026-07-07","dd":"7 Jul","ty":"s","sec":"trauma","label":"Trauma","load":1.7,"topics":[{"n":"Geriatric Patient Trauma","w":2,"sec":"trauma"},{"n":"Gun Shot Wounds","w":2,"sec":"trauma"},{"n":"Amputations","w":3,"sec":"trauma"},{"n":"Domestic and Elder Abuse","w":3,"sec":"trauma"}]},{"date":"2026-07-08","dd":"8 Jul","ty":"s","sec":"trauma","label":"Trauma","load":1.8,"topics":[{"n":"Adult Respiratory Distress Syndrome","w":3,"sec":"trauma"},{"n":"Leg Compartment Syndrome","w":5,"sec":"trauma"},{"n":"Thigh Compartment Syndrome","w":5,"sec":"trauma"},{"n":"Hand & Forearm Compartment Syndrome","w":5,"sec":"trauma"},{"n":"Neonatal Forearm Compartment Syndrome","w":5,"sec":"trauma"},{"n":"Foot Compartment Syndrome","w":5,"sec":"trauma"},{"n":"Osteomyelitis - Adult","w":2,"sec":"trauma"}]},{"date":"2026-07-09","dd":"9 Jul","ty":"s","sec":"trauma","label":"Trauma","load":2.0,"topics":[{"n":"Septic Arthritis - Adult","w":2,"sec":"trauma"},{"n":"Wound & Hardware Infection","w":3,"sec":"trauma"},{"n":"Necrotizing Fasciitis","w":3,"sec":"trauma"},{"n":"Gas Gangrene","w":3,"sec":"trauma"},{"n":"Proximal Humerus Fractures","w":2,"sec":"trauma"}]},{"date":"2026-07-10","dd":"10 Jul","ty":"s","sec":"trauma","label":"Trauma","load":1.8,"topics":[{"n":"Proximal Humerus Fracture Nonunion and Malunion","w":2,"sec":"trauma"},{"n":"Humeral Shaft Fractures","w":2,"sec":"trauma"},{"n":"Humeral Shaft Nonunion","w":2,"sec":"trauma"},{"n":"Monteggia Fractures","w":3,"sec":"trauma"}]},{"date":"2026-07-11","dd":"11 Jul","ty":"free"},{"date":"2026-07-12","dd":"12 Jul","ty":"recap","note":"Trauma: initial management, infection, shoulder & arm"},{"date":"2026-07-13","dd":"13 Jul","ty":"s","sec":"trauma","label":"Trauma","load":1.7,"topics":[{"n":"Radius and Ulnar Shaft Fractures","w":3,"sec":"trauma"},{"n":"Radioulnar Synostosis","w":3,"sec":"trauma"},{"n":"Distal Radius Fractures","w":1,"sec":"trauma"}]},{"date":"2026-07-14","dd":"14 Jul","ty":"s","sec":"trauma","label":"Trauma","load":2.0,"topics":[{"n":"Distal Radial Ulnar Joint (DRUJ) Injuries","w":2,"sec":"trauma"},{"n":"Galeazzi Fractures","w":2,"sec":"trauma"},{"n":"Pelvic Ring Fractures","w":1,"sec":"trauma"}]},{"date":"2026-07-15","dd":"15 Jul","ty":"s","sec":"trauma","label":"Trauma","load":1.5,"topics":[{"n":"Sacral Fractures","w":3,"sec":"trauma"},{"n":"Ilium Fractures","w":3,"sec":"trauma"},{"n":"SI Dislocation & Crescent Fractures","w":3,"sec":"trauma"},{"n":"Acetabular Fractures","w":4,"sec":"trauma"},{"n":"Stoppa Approach to Acetabulum","w":4,"sec":"trauma"}]},{"date":"2026-07-16","dd":"16 Jul","ty":"s","sec":"trauma","label":"Trauma","load":2.0,"topics":[{"n":"Ilioinguinal Approach to the Acetabulum","w":4,"sec":"trauma"},{"n":"Posterior Approach to the Acetabulum (Kocher-Langenbeck)","w":4,"sec":"trauma"},{"n":"Hip Dislocation","w":2,"sec":"trauma"},{"n":"Femoral Head Fractures","w":2,"sec":"trauma"},{"n":"Femoral Neck Fractures","w":2,"sec":"trauma"}]},{"date":"2026-07-17","dd":"17 Jul","ty":"s","sec":"trauma","label":"Trauma","load":1.5,"topics":[{"n":"Femoral Neck Fracture Nonunion","w":2,"sec":"trauma"},{"n":"Intertrochanteric Fractures","w":2,"sec":"trauma"},{"n":"Subtrochanteric Fractures","w":2,"sec":"trauma"}]},{"date":"2026-07-18","dd":"18 Jul","ty":"free"},{"date":"2026-07-19","dd":"19 Jul","ty":"recap","note":"Trauma: forearm, pelvis & acetabulum, proximal femur"},{"date":"2026-07-20","dd":"20 Jul","ty":"s","sec":"trauma","label":"Trauma","load":2.0,"topics":[{"n":"Femoral Shaft Fractures","w":1,"sec":"trauma"},{"n":"Distal Femur Fractures","w":1,"sec":"trauma"}]},{"date":"2026-07-21","dd":"21 Jul","ty":"s","sec":"trauma","label":"Trauma","load":2.0,"topics":[{"n":"Patella Fracture","w":2,"sec":"trauma"},{"n":"Knee Dislocation","w":2,"sec":"trauma"},{"n":"Tibial Plateau Fractures","w":1,"sec":"trauma"}]},{"date":"2026-07-22","dd":"22 Jul","ty":"s","sec":"trauma","label":"Trauma","load":2.0,"topics":[{"n":"Proximal Third Tibia Fracture","w":1,"sec":"trauma"},{"n":"Tibial Shaft Fractures","w":1,"sec":"trauma"}]},{"date":"2026-07-23","dd":"23 Jul","ty":"s","sec":"trauma","label":"Trauma","load":2.0,"topics":[{"n":"Tibial Plafond Fractures","w":1,"sec":"trauma"},{"n":"Ankle Fractures","w":1,"sec":"trauma"}]},{"date":"2026-07-24","dd":"24 Jul","ty":"s","sec":"trauma","label":"Trauma","load":1.5,"topics":[{"n":"Talar Neck Fractures","w":1,"sec":"trauma"},{"n":"Talus Fracture (other than neck)","w":2,"sec":"trauma"}]},{"date":"2026-07-25","dd":"25 Jul","ty":"free"},{"date":"2026-07-26","dd":"26 Jul","ty":"recap","note":"Trauma: femur, knee & tibia"},{"date":"2026-07-27","dd":"27 Jul","ty":"s","sec":"trauma","label":"Trauma","load":1.5,"topics":[{"n":"Subtalar Dislocations","w":2,"sec":"trauma"},{"n":"Calcaneus Fractures","w":1,"sec":"trauma"}]},{"date":"2026-07-28","dd":"28 Jul","ty":"s","sec":"spine","label":"Spine","load":2.0,"topics":[{"n":"Cervical Spine Trauma Evaluation","w":2,"sec":"spine"},{"n":"Vertebral Artery Injury","w":2,"sec":"spine"},{"n":"Spinal Cord Injuries","w":1,"sec":"spine"}]},{"date":"2026-07-29","dd":"29 Jul","ty":"s","sec":"spine","label":"Spine","load":1.0,"topics":[{"n":"Incomplete Spinal Cord Injuries","w":2,"sec":"spine"},{"n":"Thoracolumbar Burst Fractures","w":2,"sec":"spine"}]},{"date":"2026-07-30","dd":"30 Jul","ty":"s","sec":"knee","label":"Knee & sports / Recon","load":2.0,"topics":[{"n":"Concussions (Mild Traumatic Brain Injury)","w":1,"sec":"knee"},{"n":"Prosthetic Joint Infection","w":1,"sec":"recon"}]},{"date":"2026-07-31","dd":"31 Jul","ty":"s","sec":"recon","label":"Recon","load":2.0,"topics":[{"n":"THA Periprosthetic Fracture","w":1,"sec":"recon"},{"n":"TKA Periprosthetic Fracture","w":1,"sec":"recon"}]},{"date":"2026-08-01","dd":"1 Aug","ty":"free"},{"date":"2026-08-02","dd":"2 Aug","ty":"recap","note":"Hindfoot trauma, spine, concussion & periprosthetic fractures"},{"date":"2026-08-03","dd":"3 Aug","ty":"s","sec":"peds","label":"Paediatrics","load":2.0,"topics":[{"n":"Pediatric Abuse","w":2,"sec":"peds"},{"n":"Clavicle Shaft Fracture - Pediatric","w":2,"sec":"peds"},{"n":"Supracondylar Fracture - Pediatric","w":1,"sec":"peds"}]},{"date":"2026-08-04","dd":"4 Aug","ty":"s","sec":"peds","label":"Paediatrics","load":2.0,"topics":[{"n":"Medial Epicondylar Fractures - Pediatric","w":1,"sec":"peds"},{"n":"Lateral Condyle Fracture - Pediatric","w":1,"sec":"peds"}]},{"date":"2026-08-05","dd":"5 Aug","ty":"s","sec":"peds","label":"Paediatrics","load":1.3,"topics":[{"n":"Radial Head and Neck Fractures - Pediatric","w":2,"sec":"peds"},{"n":"Monteggia Fracture - Pediatric","w":2,"sec":"peds"},{"n":"Both Bone Forearm Fracture - Pediatric","w":3,"sec":"peds"}]},{"date":"2026-08-06","dd":"6 Aug","ty":"s","sec":"peds","label":"Paediatrics","load":1.7,"topics":[{"n":"Distal Radius Fractures - Pediatric","w":3,"sec":"peds"},{"n":"Galeazzi Fracture - Pediatric","w":3,"sec":"peds"},{"n":"Pelvis Fractures - Pediatric","w":1,"sec":"peds"}]},{"date":"2026-08-07","dd":"7 Aug","ty":"s","sec":"peds","label":"Paediatrics","load":2.0,"topics":[{"n":"Femoral Shaft Fractures - Pediatric","w":1,"sec":"peds"},{"n":"Distal Femoral Physeal Fractures - Pediatric","w":1,"sec":"peds"}]},{"date":"2026-08-08","dd":"8 Aug","ty":"free"},{"date":"2026-08-09","dd":"9 Aug","ty":"recap","note":"Paediatrics: abuse, upper limb, femur"},{"date":"2026-08-10","dd":"10 Aug","ty":"s","sec":"peds","label":"Paediatrics","load":1.5,"topics":[{"n":"Tibial Tubercle Fracture","w":2,"sec":"peds"},{"n":"Proximal Tibia Metaphyseal Fractures - Pediatric","w":2,"sec":"peds"},{"n":"Tibial Shaft Fractures - Pediatric","w":2,"sec":"peds"}]},{"date":"2026-08-11","dd":"11 Aug","ty":"s","sec":"peds","label":"Paediatrics","load":1.5,"topics":[{"n":"Ankle Fractures - Pediatric","w":2,"sec":"peds"},{"n":"Tillaux Fractures","w":2,"sec":"peds"},{"n":"Triplane Fractures","w":2,"sec":"peds"}]},{"date":"2026-08-12","dd":"12 Aug","ty":"s","sec":"peds","label":"Paediatrics","load":2.0,"topics":[{"n":"Osteomyelitis - Pediatric","w":1,"sec":"peds"},{"n":"Hip Septic Arthritis - Pediatric","w":3,"sec":"peds"},{"n":"Transient Synovitis of Hip","w":3,"sec":"peds"},{"n":"Lyme Disease","w":3,"sec":"peds"}]},{"date":"2026-08-13","dd":"13 Aug","ty":"s","sec":"foot","label":"Foot & ankle","load":2.0,"topics":[{"n":"High Ankle Sprain & Syndesmosis Injury","w":2,"sec":"foot"},{"n":"Ankle Sprain","w":2,"sec":"foot"},{"n":"Lisfranc Injury","w":1,"sec":"foot"}]},{"date":"2026-08-14","dd":"14 Aug","ty":"s","sec":"foot","label":"Foot & ankle","load":2.0,"topics":[{"n":"5th Metatarsal Base Fracture","w":1,"sec":"foot"},{"n":"Metatarsal Fractures","w":2,"sec":"foot"},{"n":"Tarsal Navicular Fractures","w":2,"sec":"foot"}]},{"date":"2026-08-15","dd":"15 Aug","ty":"free"},{"date":"2026-08-16","dd":"16 Aug","ty":"recap","note":"Paediatrics: lower limb & infection, foot & ankle"},{"date":"2026-08-17","dd":"17 Aug","ty":"s","sec":"foot","label":"Foot & ankle","load":2.0,"topics":[{"n":"Achilles Tendon Rupture","w":1,"sec":"foot"},{"n":"Anterior Tibialis Tendon Rupture","w":1,"sec":"foot"}]}],"master":[{"sec":"trauma","label":"Trauma","items":["Evaluation, Resuscitation & DCO","Open Fractures Management","Gustilo Classification","Tscherne Classification","Trauma Scoring Systems","Head Trauma","Geriatric Patient Trauma","Gun Shot Wounds","Amputations","Domestic and Elder Abuse","Adult Respiratory Distress Syndrome","Leg Compartment Syndrome","Thigh Compartment Syndrome","Hand & Forearm Compartment Syndrome","Neonatal Forearm Compartment Syndrome","Foot Compartment Syndrome","Osteomyelitis - Adult","Septic Arthritis - Adult","Wound & Hardware Infection","Necrotizing Fasciitis","Gas Gangrene","Brachial Plexus Injuries","Sternoclavicular Dislocation","Clavicle Fractures - Midshaft","Clavicle Fractures - Distal","Scapula Fractures","Flail Chest","Proximal Humerus Fractures","Proximal Humerus Fracture Nonunion and Malunion","Humeral Shaft Fractures","Humeral Shaft Nonunion","Distal Humerus Fractures","Capitellum Fractures","Coronoid Fractures","Olecranon Fractures","Radial Head Fractures","Elbow Dislocation","Terrible Triad Injury of Elbow","Monteggia Fractures","Radius and Ulnar Shaft Fractures","Radioulnar Synostosis","Distal Radius Fractures","Distal Radial Ulnar Joint (DRUJ) Injuries","Galeazzi Fractures","Pelvic Ring Fractures","Sacral Fractures","Ilium Fractures","SI Dislocation & Crescent Fractures","Acetabular Fractures","Stoppa Approach to Acetabulum","Ilioinguinal Approach to the Acetabulum","Posterior Approach to the Acetabulum (Kocher-Langenbeck)","Hip Dislocation","Femoral Head Fractures","Femoral Neck Fractures","Femoral Neck Fracture Nonunion","Intertrochanteric Fractures","Subtrochanteric Fractures","Femoral Shaft Fractures","Distal Femur Fractures","Patella Fracture","Knee Dislocation","Tibial Plateau Fractures","Proximal Third Tibia Fracture","Tibial Shaft Fractures","Tibial Plafond Fractures","Ankle Fractures","Talar Neck Fractures","Talus Fracture (other than neck)","Subtalar Dislocations","Calcaneus Fractures"]},{"sec":"spine","label":"Spine","items":["Cervical Spine Trauma Evaluation","Vertebral Artery Injury","Spinal Cord Injuries","Incomplete Spinal Cord Injuries","Thoracolumbar Burst Fractures"]},{"sec":"knee","label":"Knee & sports","items":["Concussions (Mild Traumatic Brain Injury)"]},{"sec":"recon","label":"Recon","items":["Prosthetic Joint Infection","THA Periprosthetic Fracture","TKA Periprosthetic Fracture"]},{"sec":"peds","label":"Paediatrics","items":["Pediatric Abuse","Clavicle Shaft Fracture - Pediatric","Supracondylar Fracture - Pediatric","Medial Epicondylar Fractures - Pediatric","Lateral Condyle Fracture - Pediatric","Radial Head and Neck Fractures - Pediatric","Monteggia Fracture - Pediatric","Both Bone Forearm Fracture - Pediatric","Distal Radius Fractures - Pediatric","Galeazzi Fracture - Pediatric","Pelvis Fractures - Pediatric","Femoral Shaft Fractures - Pediatric","Distal Femoral Physeal Fractures - Pediatric","Tibial Tubercle Fracture","Proximal Tibia Metaphyseal Fractures - Pediatric","Tibial Shaft Fractures - Pediatric","Ankle Fractures - Pediatric","Tillaux Fractures","Triplane Fractures","Osteomyelitis - Pediatric","Hip Septic Arthritis - Pediatric","Transient Synovitis of Hip","Lyme Disease"]},{"sec":"foot","label":"Foot & ankle","items":["High Ankle Sprain & Syndesmosis Injury","Ankle Sprain","Lisfranc Injury","5th Metatarsal Base Fracture","Metatarsal Fractures","Tarsal Navicular Fractures","Achilles Tendon Rupture","Anterior Tibialis Tendon Rupture"]},{"sec":"path","label":"Pathology","items":["Osteochondroma & Multiple Hereditary Exostosis","Chondrosarcoma","Paget's Disease","Heterotopic Ossification","Giant Cell Tumor","Ewing's Sarcoma","Metastatic Disease of Extremity","Metastatic Disease of Spine","Soft Tissue Sarcoma","Synovial Sarcoma"]},{"sec":"basic","label":"Basic science","items":["Bone Signaling & RANKL","Fracture Healing","Bone Growth Factors","Bone Grafting","Material Properties","Orthopaedic Implants","Rehab & Prosthetics","Osteopenia & Osteoporosis","Thromboembolism (PE & DVT) Prophylaxis","Anticoagulation Medications","Fat Embolism Syndrome","Bisphosphonates","Prophylactic Antibiotics","Antibiotic Classification & Mechanism","Opiates & Analgesic Medications","Statistic Definitions","Level of Evidence","Clinical Trial Design","Outcome Measure Tools","Legal Considerations in Orthopaedic Practice"]}]};</script>
+<script>"use strict";
+const D = window.__DATA__;
+const SEC = D.sections;
+const PLAN = D.plan;
+const MASTER = D.master;
+const planByDate = {}; PLAN.forEach(p => planByDate[p.date] = p);
+const ALL = []; MASTER.forEach(g => g.items.forEach(n => ALL.push({ n: n, sec: g.sec })));
+const TOTAL = ALL.length;
+const STUDY = PLAN.filter(p => p.ty === "s");
+const RECAPS = PLAN.filter(p => p.ty === "recap");
+const KEY = "ortho:v1";
+
+const CK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+/* ---------------- storage (claude artifact storage, else localStorage) ------ */
+const Store = {
+  async load() {
+    try { if (window.storage) { const r = await window.storage.get(KEY); return r ? JSON.parse(r.value) : null; } } catch (e) {}
+    try { const v = localStorage.getItem(KEY); return v ? JSON.parse(v) : null; } catch (e) {}
+    return null;
+  },
+  async save(o) {
+    const s = JSON.stringify(o);
+    try { if (window.storage) { await window.storage.set(KEY, s); return; } } catch (e) {}
+    try { localStorage.setItem(KEY, s); } catch (e) {}
+  }
+};
+
+let state = { topics: {}, recaps: {}, theme: "light", sync: null, _ts: 0 };
+function rec(n) { if (!state.topics[n]) state.topics[n] = { r: false, s: false, q: false }; return state.topics[n]; }
+function R(n) { return !!(state.topics[n] && state.topics[n].r); }
+
+let timer = null, pushTimer = null, pollId = null;
+function persist() { clearTimeout(timer); timer = setTimeout(() => Store.save(state), 200); schedulePush(); }
+
+/* ---------------- Supabase sync (optional) --------------------------------- */
+function syncOn() { return !!(state.sync && state.sync.on && state.sync.url && state.sync.key && state.sync.code); }
+function H() { return { "apikey": state.sync.key, "Authorization": "Bearer " + state.sync.key, "Content-Type": "application/json" }; }
+function payload() { return { topics: state.topics, recaps: state.recaps, theme: state.theme, _ts: state._ts || 0 }; }
+function setSyncStatus(msg, cls) {
+  const el = document.getElementById("spStatus"); if (el) el.className = "sp-status" + (cls ? " " + cls : ""), el.textContent = msg;
+  const dot = document.getElementById("syncDot"); if (dot) dot.style.display = syncOn() ? "inline-block" : "none";
+}
+function baseURL() { return state.sync.url.replace(/\/+$/, "") + "/rest/v1/progress"; }
+async function supaGet() {
+  const u = baseURL() + "?id=eq." + encodeURIComponent(state.sync.code) + "&select=data,updated_at";
+  const r = await fetch(u, { headers: H() });
+  if (!r.ok) throw new Error("GET " + r.status);
+  const a = await r.json(); return (a && a[0]) ? a[0].data : null;
+}
+async function supaUpsert() {
+  state._ts = Date.now();
+  const body = [{ id: state.sync.code, data: payload(), updated_at: new Date().toISOString() }];
+  const r = await fetch(baseURL(), { method: "POST", headers: Object.assign(H(), { "Prefer": "resolution=merge-duplicates,return=minimal" }), body: JSON.stringify(body) });
+  if (!r.ok) throw new Error("UPSERT " + r.status);
+}
+function adopt(remote) {
+  state.topics = remote.topics || {}; state.recaps = remote.recaps || {};
+  if (remote.theme) state.theme = remote.theme;
+  state._ts = remote._ts || Date.now();
+  document.documentElement.dataset.theme = state.theme || "light";
+  Store.save(state); rebuild();
+}
+async function syncPull() {
+  if (!syncOn()) return;
+  try { const r = await supaGet(); if (r && (r._ts || 0) > (state._ts || 0)) { adopt(r); setSyncStatus("Updated from your other device", "ok"); } }
+  catch (e) { setSyncStatus("Offline \u2014 will retry", "warn"); }
+}
+function schedulePush() {
+  if (!syncOn()) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => supaUpsert().then(() => setSyncStatus("Synced just now", "ok")).catch(() => setSyncStatus("Couldn't reach Supabase", "warn")), 700);
+}
+function startPoll() { stopPoll(); pollId = setInterval(syncPull, 15000); }
+function stopPoll() { if (pollId) clearInterval(pollId); pollId = null; }
+async function connectSync() {
+  const url = document.getElementById("spUrl").value.trim();
+  const key = document.getElementById("spKey").value.trim();
+  const code = document.getElementById("spCode").value.trim();
+  if (!/^https:\/\/.+/.test(url) || !key || !code) { setSyncStatus("Fill in all three fields; the URL must start with https://", "warn"); return; }
+  state.sync = { url: url, key: key, code: code, on: true };
+  setSyncStatus("Connecting\u2026");
+  try {
+    const remote = await supaGet();
+    if (remote) {
+      const names = new Set(Object.keys(state.topics).concat(Object.keys(remote.topics || {})));
+      const T = {}; names.forEach(n => { const a = state.topics[n] || {}, b = (remote.topics || {})[n] || {}; T[n] = { r: !!(a.r || b.r), s: !!(a.s || b.s), q: !!(a.q || b.q) }; });
+      const Rc = Object.assign({}, remote.recaps || {}); Object.keys(state.recaps || {}).forEach(k => { if (state.recaps[k]) Rc[k] = true; });
+      state.topics = T; state.recaps = Rc;
+    }
+    await supaUpsert();
+    Store.save(state); rebuild(); startPoll();
+    setSyncStatus("Connected \u2014 synced just now", "ok");
+  } catch (e) { state.sync.on = false; Store.save(state); setSyncStatus("Couldn't connect. Check the URL, key, and that you ran the table setup.", "warn"); }
+}
+function disconnectSync() { stopPoll(); if (state.sync) state.sync.on = false; Store.save(state); setSyncStatus("Not connected"); }
+
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function todayISO() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+
+/* ---------------- build: overview ------------------------------------------ */
+function buildOverview() {
+  const v = document.getElementById("view-overview");
+  const ring = `<div class="ringwrap"><svg width="172" height="172" viewBox="0 0 172 172">
+      <circle class="track" cx="86" cy="86" r="74" fill="none" stroke-width="9"/>
+      <circle class="track" cx="86" cy="86" r="58" fill="none" stroke-width="9"/>
+      <circle class="track" cx="86" cy="86" r="42" fill="none" stroke-width="9"/>
+      <circle id="ringR" cx="86" cy="86" r="74" fill="none" stroke="#21466E" stroke-width="9" stroke-linecap="round"/>
+      <circle id="ringS" cx="86" cy="86" r="58" fill="none" stroke="#C98412" stroke-width="9" stroke-linecap="round"/>
+      <circle id="ringQ" cx="86" cy="86" r="42" fill="none" stroke="#15936B" stroke-width="9" stroke-linecap="round"/>
+    </svg><div class="ringctr"><div class="big" id="ovPct">0%</div><div class="cap">reviewed</div></div></div>`;
+  const legend = `<div class="legend">
+      <div class="legrow"><span class="dot" style="background:#21466E"></span><span class="lk">Topics reviewed</span><span class="lv" id="lvR">0</span><span class="lp" id="lpR">0%</span></div>
+      <div class="legrow"><span class="dot" style="background:#C98412"></span><span class="lk">Questions saved</span><span class="lv" id="lvS">0</span><span class="lp" id="lpS">0%</span></div>
+      <div class="legrow"><span class="dot" style="background:#15936B"></span><span class="lk">Questions reviewed</span><span class="lv" id="lvQ">0</span><span class="lp" id="lpQ">0%</span></div>
+      <div class="legrow" style="margin-top:2px;color:var(--ink-3);font-size:12px">All three rings are out of ${TOTAL} topics.</div>
+    </div>`;
+  const metrics = `<div class="metrics">
+      <div class="metric"><div class="k">Study days complete</div><div class="v"><span id="mDays">0</span><small>/ ${STUDY.length}</small></div><div class="mini"><i id="miDays" style="width:0"></i></div></div>
+      <div class="metric"><div class="k">Weekly recaps done</div><div class="v"><span id="mRec">0</span><small>/ ${RECAPS.length}</small></div><div class="mini"><i id="miRec" style="width:0"></i></div></div>
+      <div class="metric"><div class="k">Topics reviewed</div><div class="v"><span id="mRev">0</span><small>/ ${TOTAL}</small></div><div class="mini"><i id="miRev" style="width:0"></i></div></div>
+      <div class="metric"><div class="k">Question banks reviewed</div><div class="v"><span id="mQ">0</span><small>/ ${TOTAL}</small></div><div class="mini"><i id="miQ" style="width:0"></i></div></div>
+    </div>`;
+  const today = `<div class="today"><span class="pin"></span><div id="todayTxt">\u2014</div></div>`;
+  let secrows = "";
+  MASTER.forEach(g => {
+    secrows += `<div class="secrow"><span class="nm"><i style="background:${SEC[g.sec].accent}"></i>${esc(SEC[g.sec].label)}</span>
+      <span class="secbar"><i data-secbar="${g.sec}" style="width:0;background:${SEC[g.sec].accent}"></i></span>
+      <span class="pc" data-secpc="${g.sec}">0/${g.items.length}</span></div>`;
+  });
+  v.innerHTML = `<div class="card hero">${ring}${legend}</div>${metrics}${today}
+    <div class="card" style="margin-top:16px"><h2 class="sec">Reviewed by subspecialty</h2><div class="seclist">${secrows}</div></div>`;
+}
+
+/* ---------------- build: calendar ------------------------------------------ */
+const MONTHS = [{ n: "June 2026", m: 6, first: 0, days: 30 }, { n: "July 2026", m: 7, first: 2, days: 31 }, { n: "August 2026", m: 8, first: 5, days: 31 }];
+const WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+function iso(m, d) { return "2026-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0"); }
+function inRange(m, d) { const s = iso(m, d); return s >= "2026-06-17" && s <= "2026-08-17"; }
+
+function chipHTML(date, t) {
+  const on = R(t.n) ? " is-on" : "";
+  return `<button class="chip${on}" data-topic="${esc(t.n)}" data-date="${date}" style="--accent:${SEC[t.sec].accent}" aria-label="${esc(t.n)}">
+    <span class="tick">${CK}</span><span class="wn">${t.w}</span><span class="nm">${esc(t.n)}</span></button>`;
+}
+function buildCalendar() {
+  const v = document.getElementById("view-calendar");
+  let html = "";
+  MONTHS.forEach(mo => {
+    html += `<div class="monthblk"><h3>${mo.n}</h3><div class="calscroll"><div class="cal">`;
+    WD.forEach(w => html += `<div class="wd">${w}</div>`);
+    for (let i = 0; i < mo.first; i++) html += `<div class="cell empty"></div>`;
+    for (let d = 1; d <= mo.days; d++) {
+      const date = iso(mo.m, d);
+      if (!inRange(mo.m, d)) { html += `<div class="cell out"><span class="cn">${d}</span></div>`; continue; }
+      const p = planByDate[date];
+      if (p.ty === "free") { html += `<div class="cell free"><span class="cn">${d}</span><span style="font-size:10.5px">Rest day</span></div>`; continue; }
+      if (p.ty === "recap") {
+        const on = state.recaps[date] ? " is-on" : "";
+        html += `<div class="cell" data-daybox="${date}"><div class="chead"><span class="cn">${d}</span><span class="cmeta">\u00BD day</span></div>
+          <button class="recapbtn${on}" data-recap="${date}"><span class="tick">${CK}</span><span>Weekly recap</span></button>
+          <div style="font-size:9.5px;color:var(--ink-3);line-height:1.25">${esc(p.note)}</div></div>`;
+        continue;
+      }
+      let chips = p.topics.map(t => chipHTML(date, t)).join("");
+      html += `<div class="cell" data-daybox="${date}"><div class="chead"><span class="cn">${d}</span><span class="cmeta">load ${p.load}</span></div>
+        <span class="clabel" style="color:${SEC[p.sec].accent}">${esc(p.label)}</span>
+        <span class="daycount" data-daycount="${date}"></span>
+        <div class="chips">${chips}</div></div>`;
+    }
+    html += `</div></div></div>`;
+  });
+  v.innerHTML = html;
+}
+
+/* ---------------- build: daily list ---------------------------------------- */
+function buildDaily() {
+  const v = document.getElementById("view-daily");
+  let html = `<div class="card">`;
+  PLAN.forEach(p => {
+    const dt = new Date(p.date + "T00:00:00");
+    const dd = WD[(dt.getDay() + 6) % 7] + " " + p.dd;
+    if (p.ty === "free") { html += `<div class="drow rest"><div class="dleft"><div class="dd">${dd}</div></div><div class="ditems" style="color:var(--ink-3);font-size:13.5px;align-self:center">Rest day \u2014 no new topics</div></div>`; return; }
+    if (p.ty === "recap") {
+      const on = state.recaps[p.date] ? " is-on" : "";
+      html += `<div class="drow"><div class="dleft"><div class="dd">${dd}</div><div class="dlab" style="color:var(--ink-3)">\u00BD-day recap</div></div>
+        <div class="ditems"><button class="recapbtn${on}" data-recap="${p.date}" style="font-size:13.5px"><span class="tick">${CK}</span><span>Weekly recap \u2014 ${esc(p.note)}</span></button></div></div>`;
+      return;
+    }
+    let items = p.topics.map(t => {
+      const on = R(t.n) ? " is-on" : "";
+      return `<button class="dchip${on}" data-topic="${esc(t.n)}" data-date="${p.date}" style="--accent:${SEC[t.sec].accent}">
+        <span class="tick">${CK}</span><span class="wn">w${t.w}</span><span class="nm">${esc(t.n)}</span></button>`;
+    }).join("");
+    html += `<div class="drow" data-daybox="${p.date}"><div class="dleft"><div class="dd">${dd}</div>
+      <div class="dlab" style="color:${SEC[p.sec].accent}">${esc(p.label)}</div>
+      <div class="dstat" data-daycount="${p.date}"></div></div><div class="ditems">${items}</div></div>`;
+  });
+  html += `</div>`;
+  v.innerHTML = html;
+}
+
+/* ---------------- build: master tracker ------------------------------------ */
+function stageBtn(name, st, cls) {
+  const on = (state.topics[name] && state.topics[name][st]) ? " on" : "";
+  return `<button class="stage ${cls}${on}" data-topic="${esc(name)}" data-stage="${st}" aria-label="${cls}">${CK}</button>`;
+}
+function buildMaster() {
+  const v = document.getElementById("view-master");
+  let rows = `<table class="mtbl"><thead><tr><th class="tl">Topic</th><th>Reviewed</th><th>Qs saved</th><th>Qs reviewed</th></tr></thead><tbody>`;
+  MASTER.forEach(g => {
+    rows += `<tr class="catrow"><td colspan="4"><div class="cattop"><span class="nm"><i style="background:${SEC[g.sec].accent}"></i>${esc(SEC[g.sec].label)}</span>
+      <span class="catbar"><i data-catbar="${g.sec}" style="width:0;background:${SEC[g.sec].accent}"></i></span>
+      <span class="catpc" data-catpc="${g.sec}">0/${g.items.length}</span></div></td></tr>`;
+    g.items.forEach(n => {
+      rows += `<tr class="mrow" data-row="${esc(n)}"><td class="topic">${esc(n)}</td>
+        <td class="mcell">${stageBtn(n, "r", "s-r")}</td>
+        <td class="mcell">${stageBtn(n, "s", "s-s")}</td>
+        <td class="mcell">${stageBtn(n, "q", "s-q")}</td></tr>`;
+    });
+  });
+  rows += `</tbody></table>`;
+  v.innerHTML = `<div class="card">${rows}</div>`;
+}
+
+/* ---------------- refresh dynamic numbers ---------------------------------- */
+function setRing(id, pct, r) { const el = document.getElementById(id); const c = 2 * Math.PI * r; el.style.strokeDasharray = c; el.style.strokeDashoffset = c * (1 - pct); }
+function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+
+function refresh() {
+  let nr = 0, ns = 0, nq = 0;
+  ALL.forEach(t => { const o = state.topics[t.n]; if (o) { if (o.r) nr++; if (o.s) ns++; if (o.q) nq++; } });
+  // rings + legend
+  setRing("ringR", nr / TOTAL, 74); setRing("ringS", ns / TOTAL, 58); setRing("ringQ", nq / TOTAL, 42);
+  document.getElementById("ovPct").textContent = pct(nr, TOTAL) + "%";
+  document.getElementById("lvR").textContent = nr; document.getElementById("lpR").textContent = pct(nr, TOTAL) + "%";
+  document.getElementById("lvS").textContent = ns; document.getElementById("lpS").textContent = pct(ns, TOTAL) + "%";
+  document.getElementById("lvQ").textContent = nq; document.getElementById("lpQ").textContent = pct(nq, TOTAL) + "%";
+  // study days complete
+  let daysDone = 0;
+  STUDY.forEach(p => {
+    const done = p.topics.filter(t => R(t.n)).length;
+    if (done === p.topics.length) daysDone++;
+    document.querySelectorAll('[data-daycount="' + p.date + '"]').forEach(e => e.textContent = done + "/" + p.topics.length + " reviewed");
+    document.querySelectorAll('[data-daybox="' + p.date + '"]').forEach(e => e.classList.toggle("done", done === p.topics.length));
+    document.querySelectorAll('.drow[data-daybox="' + p.date + '"]').forEach(e => e.classList.toggle("done", done === p.topics.length));
+  });
+  let recDone = 0; RECAPS.forEach(p => { if (state.recaps[p.date]) recDone++; });
+  // metrics
+  document.getElementById("mDays").textContent = daysDone; document.getElementById("miDays").style.width = pct(daysDone, STUDY.length) + "%";
+  document.getElementById("mRec").textContent = recDone; document.getElementById("miRec").style.width = pct(recDone, RECAPS.length) + "%";
+  document.getElementById("mRev").textContent = nr; document.getElementById("miRev").style.width = pct(nr, TOTAL) + "%";
+  document.getElementById("mQ").textContent = nq; document.getElementById("miQ").style.width = pct(nq, TOTAL) + "%";
+  // section + category bars
+  MASTER.forEach(g => {
+    const done = g.items.filter(n => R(n)).length;
+    document.querySelectorAll('[data-secbar="' + g.sec + '"]').forEach(e => e.style.width = pct(done, g.items.length) + "%");
+    document.querySelectorAll('[data-secpc="' + g.sec + '"]').forEach(e => e.textContent = done + "/" + g.items.length);
+    document.querySelectorAll('[data-catbar="' + g.sec + '"]').forEach(e => e.style.width = pct(done, g.items.length) + "%");
+    document.querySelectorAll('[data-catpc="' + g.sec + '"]').forEach(e => e.textContent = done + "/" + g.items.length);
+  });
+  // master row 'all three on'
+  document.querySelectorAll(".mrow").forEach(row => {
+    const o = state.topics[row.getAttribute("data-row")];
+    row.classList.toggle("allon", !!(o && o.r && o.s && o.q));
+  });
+  // today
+  const ti = todayISO();
+  document.querySelectorAll(".cell.today").forEach(e => e.classList.remove("today"));
+  const tt = document.getElementById("todayTxt");
+  if (ti < "2026-06-17") { tt.innerHTML = "Plan starts <b>Wed 17 June</b>. " + STUDY.length + " study days, 9 recaps, finishing Mon 17 Aug."; }
+  else if (ti > "2026-08-17") { tt.innerHTML = "Plan window has ended \u2014 " + pct(nr, TOTAL) + "% of topics reviewed."; }
+  else {
+    const p = planByDate[ti];
+    document.querySelectorAll('.cell[data-daybox="' + ti + '"]').forEach(e => e.classList.add("today"));
+    if (!p) tt.innerHTML = "<b>Today</b> \u2014 nothing scheduled.";
+    else if (p.ty === "free") tt.innerHTML = "<b>Today</b> is a rest day \u2014 enjoy it.";
+    else if (p.ty === "recap") tt.innerHTML = "<b>Today</b>: weekly recap \u2014 " + esc(p.note) + ".";
+    else { const done = p.topics.filter(t => R(t.n)).length; tt.innerHTML = "<b>Today</b> \u2014 " + esc(p.label) + ": " + done + " of " + p.topics.length + " topics reviewed."; }
+  }
+}
+
+/* ---------------- interaction ---------------------------------------------- */
+document.addEventListener("click", e => {
+  const chip = e.target.closest("[data-topic]");
+  if (chip) {
+    const name = chip.getAttribute("data-topic");
+    const stage = chip.getAttribute("data-stage");
+    const o = rec(name);
+    if (stage) { o[stage] = !o[stage]; }
+    else { o.r = !o.r; }
+    // reflect on every control for this topic
+    document.querySelectorAll('[data-topic="' + cssEsc(name) + '"]').forEach(el => {
+      const st = el.getAttribute("data-stage");
+      if (st) el.classList.toggle("on", !!o[st]);
+      else el.classList.toggle("is-on", !!o.r);
+    });
+    persist(); refresh(); return;
+  }
+  const rb = e.target.closest("[data-recap]");
+  if (rb) {
+    const date = rb.getAttribute("data-recap");
+    state.recaps[date] = !state.recaps[date];
+    document.querySelectorAll('[data-recap="' + date + '"]').forEach(el => el.classList.toggle("is-on", !!state.recaps[date]));
+    persist(); refresh(); return;
+  }
+  const tab = e.target.closest("[data-tab]");
+  if (tab) { switchTab(tab.getAttribute("data-tab")); return; }
+});
+function cssEsc(s) { return s.replace(/["\\]/g, "\\$&"); }
+
+function switchTab(name) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.getAttribute("data-tab") === name));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "view-" + name));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function rebuild() { buildOverview(); buildCalendar(); buildDaily(); buildMaster(); refresh(); }
+
+document.getElementById("themeBtn").addEventListener("click", () => {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = state.theme;
+  persist();
+});
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (confirm("Reset all progress? This clears every tick and cannot be undone.")) {
+    state = { topics: {}, recaps: {}, theme: state.theme, sync: state.sync, _ts: Date.now() };
+    Store.save(state); rebuild(); schedulePush();
+  }
+});
+document.getElementById("syncBtn").addEventListener("click", () => { const p = document.getElementById("syncPanel"); p.hidden = !p.hidden; });
+document.getElementById("spConnect").addEventListener("click", connectSync);
+document.getElementById("spDisconnect").addEventListener("click", disconnectSync);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) syncPull(); });
+function doExport() {
+  const stamp = todayISO();
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "moc-revision-progress-" + stamp + ".json";
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 600);
+}
+function doImport(file) {
+  const fr = new FileReader();
+  fr.onload = () => {
+    try {
+      const obj = JSON.parse(fr.result);
+      if (!obj || typeof obj !== "object" || !("topics" in obj)) throw new Error("shape");
+      state = Object.assign({ topics: {}, recaps: {}, theme: state.theme }, obj);
+      Store.save(state);
+      document.documentElement.dataset.theme = state.theme || "light";
+      rebuild();
+      alert("Progress restored from backup.");
+    } catch (e) { alert("That file isn't a recognised progress backup."); }
+  };
+  fr.readAsText(file);
+}
+document.getElementById("backupBtn").addEventListener("click", doExport);
+document.getElementById("restoreBtn").addEventListener("click", () => document.getElementById("importFile").click());
+document.getElementById("importFile").addEventListener("change", e => { if (e.target.files[0]) doImport(e.target.files[0]); e.target.value = ""; });
+
+/* ---------------- boot ------------------------------------------------------ */
+(async function () {
+  const saved = await Store.load();
+  if (saved) state = Object.assign({ topics: {}, recaps: {}, theme: "light", sync: null, _ts: 0 }, saved);
+  document.documentElement.dataset.theme = state.theme || "light";
+  rebuild();
+  if (state.sync && state.sync.url) {
+    document.getElementById("spUrl").value = state.sync.url;
+    document.getElementById("spKey").value = state.sync.key || "";
+    document.getElementById("spCode").value = state.sync.code || "";
+  }
+  setSyncStatus(syncOn() ? "Connected" : "Not connected");
+  if (syncOn()) { startPoll(); syncPull(); }
+})();
+</script>
+</body></html>
